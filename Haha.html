@@ -1,0 +1,37 @@
+function checkCodeAndLog(code) {
+  const ss = SpreadsheetApp.getActive();
+  const sheet1 = ss.getSheetByName('Students');
+  const sheet2 = ss.getSheetByName('Attendance');
+  const schedule = ss.getSheetByName('Schedule');
+
+  const data = sheet1.getDataRange().getValues();
+  let student = null;
+
+  // Column F (index 5) = text code
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][5] === code) {
+      student = { id: data[i][0], name: data[i][1] };
+      break;
+    }
+  }
+
+  if (!student) return { success: false };
+
+  const now = new Date();
+
+  sheet2.appendRow([
+    now,
+    student.id,
+    student.name,
+    "Text Login",
+    "Present"
+  ]);
+
+  return {
+    success: true,
+    student: student.name,
+    id: student.id,
+    session: "Text Login",
+    status: "Present"
+  };
+}
